@@ -1,0 +1,34 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="row justify-content-center min-vh-75 align-items-center">
+    <div class="col-md-8 text-center">
+        <div class="mb-4">
+            <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #ff6b6b, #ee5a5a); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                <i class="fas fa-exclamation-triangle fa-3x text-white"></i>
+            </div>
+        </div>
+        
+        <h1 class="display-5 fw-bold mb-3">Oops! Something went wrong</h1>
+        <p class="lead text-muted mb-4">We encountered an unexpected error while processing your request.</p>
+
+        @if (Model.ShowRequestId)
+        {
+            <div class="alert alert-light border d-inline-block px-4 py-2 mb-4">
+                <small class="text-muted text-uppercase fw-bold letter-spacing-1">Error Reference</small>
+                <div class="font-monospace text-primary mt-1">@Model.RequestId</div>
+            </div>
+        }
+
+        <div class="d-flex justify-content-center gap-3">
+            <a href="javascript:history.back()" class="btn btn-outline-secondary btn-lg">
+                <i class="fas fa-arrow-left me-2"></i>Go Back
+            </a>
+            <a asp-controller="Trip" asp-action="Index" class="btn btn-primary-custom btn-lg">
+                <i class="fas fa-home me-2"></i>Home Page
+            </a>
+        </div>
+    </div>
+</div>

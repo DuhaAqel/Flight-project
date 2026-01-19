@@ -1,0 +1,131 @@
+@model IEnumerable<flightbooking.Models.booking>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<div class="page-header">
+    <h2><i class="fas fa-ticket-alt me-2"></i>My Bookings</h2>
+    <p>View and manage your flight reservations</p>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card-custom p-5 text-center">
+        <i class="fas fa-plane-slash fa-4x mb-4 text-muted"></i>
+        <h4>No Bookings Yet</h4>
+        <p class="text-muted mb-4">You haven't made any flight reservations yet.</p>
+        <a asp-controller="Trip" asp-action="Index" class="btn btn-primary-custom">
+            <i class="fas fa-search me-2"></i>Browse Flights
+        </a>
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var booking in Model)
+        {
+            <div class="col-12 mb-4">
+                <div class="card-custom">
+                    <div class="row g-0">
+                        <!-- Status Badge -->
+                        <div class="col-md-1 d-flex align-items-center justify-content-center" 
+                             style="background: @(booking.Status == "Confirmed" ? "linear-gradient(135deg, #2ecc71, #27ae60)" : "linear-gradient(135deg, #e74c3c, #c0392b)"); min-height: 150px;">
+                            <div class="text-white text-center p-2">
+                                <i class="fas @(booking.Status == "Confirmed" ? "fa-check-circle" : "fa-times-circle") fa-2x mb-2"></i>
+                                <div class="small">@booking.Status</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Booking Details -->
+                        <div class="col-md-11">
+                            <div class="p-4">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6">
+                                        <!-- Flight Route -->
+                                        <div class="d-flex align-items-center mb-3">
+                                            <div>
+                                                <div class="fw-bold fs-5">@booking.Trip.FromCity</div>
+                                                <small class="text-muted">@booking.Trip.DepartureDateTime.ToString("dd MMM, HH:mm")</small>
+                                            </div>
+                                            <div class="mx-4 text-center">
+                                                <i class="fas fa-plane text-primary"></i>
+                                                <div class="small text-muted">───────</div>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold fs-5">@booking.Trip.ToCity</div>
+                                                <small class="text-muted">@booking.Trip.ArrivalDateTime.ToString("dd MMM, HH:mm")</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Airline Info -->
+                                        <div class="d-flex gap-3">
+                                            <span class="badge bg-light text-dark">
+                                                <i class="fas fa-building me-1"></i>@booking.Trip.Airline?.Name
+                                            </span>
+                                            <span class="badge bg-light text-dark">
+                                                <i class="fas fa-calendar me-1"></i>@booking.BookingDate.ToString("dd MMM yyyy")
+                                            </span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-3 text-center">
+                                        <div class="mb-2">
+                                            <small class="text-muted d-block">Seats Booked</small>
+                                            <span class="fs-3 fw-bold">@booking.SeatsBooked</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-3 text-end">
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block">Total Price</small>
+                                            <span class="price-tag fs-5">
+                                                @((booking.SeatsBooked * booking.Trip.Price).ToString("C"))
+                                            </span>
+                                        </div>
+                                        
+                                        @if (booking.Status == "Confirmed")
+                                        {
+                                            <a asp-action="Cancel" asp-route-id="@booking.BookingId" 
+                                               class="btn btn-danger-custom"
+                                               onclick="return confirm('Are you sure you want to cancel this booking?');">
+                                                <i class="fas fa-times me-1"></i>Cancel Booking
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    
+    <!-- Summary -->
+    <div class="card-custom p-4 mt-4">
+        <div class="row text-center">
+            <div class="col-md-4">
+                <i class="fas fa-ticket-alt fa-2x mb-2 text-primary"></i>
+                <div class="fs-4 fw-bold">@Model.Count()</div>
+                <small class="text-muted">Total Bookings</small>
+            </div>
+            <div class="col-md-4">
+                <i class="fas fa-chair fa-2x mb-2 text-success"></i>
+                <div class="fs-4 fw-bold">@Model.Sum(b => b.SeatsBooked)</div>
+                <small class="text-muted">Total Seats</small>
+            </div>
+            <div class="col-md-4">
+                <i class="fas fa-dollar-sign fa-2x mb-2 text-warning"></i>
+                <div class="fs-4 fw-bold">@Model.Sum(b => b.SeatsBooked * b.Trip.Price).ToString("C")</div>
+                <small class="text-muted">Total Spent</small>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="text-center mt-4">
+    <a asp-controller="Trip" asp-action="Index" class="btn btn-secondary-custom">
+        <i class="fas fa-search me-2"></i>Browse More Flights
+    </a>
+</div>

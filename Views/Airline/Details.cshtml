@@ -1,0 +1,123 @@
+@model flightbooking.Models.airline
+
+@{
+    ViewData["Title"] = Model.Name + " - Airline Details";
+    var trips = ViewBag.Trips as List<flightbooking.Models.trip>;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="page-header">
+            <h2><i class="fas fa-building me-2"></i>@Model.Name</h2>
+            <p>Airline Details and Flights</p>
+        </div>
+
+        <div class="card-custom p-4 mb-4">
+            <div class="row">
+                <div class="col-md-2 text-center">
+                    <div style="width: 80px; height: 80px; background: var(--primary-gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                        <i class="fas fa-plane fa-2x text-white"></i>
+                    </div>
+                </div>
+                <div class="col-md-10">
+                    <h3 class="fw-bold mb-3">@Model.Name</h3>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="bg-light rounded p-3">
+                                <small class="text-muted d-block"><i class="fas fa-globe me-1"></i>Country</small>
+                                <strong>@(Model.Country ?? "Not specified")</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="bg-light rounded p-3">
+                                <small class="text-muted d-block"><i class="fas fa-star me-1"></i>Rating</small>
+                                <strong>
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= (Model.Rating ?? 0))
+                                        {
+                                            <i class="fas fa-star text-warning"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="far fa-star text-warning"></i>
+                                        }
+                                    }
+                                    @(Model.Rating?.ToString("0.0") ?? "N/A")
+                                </strong>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="bg-light rounded p-3">
+                                <small class="text-muted d-block"><i class="fas fa-plane me-1"></i>Flights</small>
+                                <strong>@(trips?.Count ?? 0) active flights</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (trips != null && trips.Any())
+        {
+            <h4 class="mb-3"><i class="fas fa-plane me-2"></i>Flights by @Model.Name</h4>
+            <div class="table-custom">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Departure</th>
+                            <th>Price</th>
+                            <th>Seats</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var trip in trips)
+                        {
+                            <tr>
+                                <td>@trip.FromCity</td>
+                                <td>@trip.ToCity</td>
+                                <td>@trip.DepartureDateTime.ToString("dd MMM, HH:mm")</td>
+                                <td><span class="price-tag">@trip.Price.ToString("C")</span></td>
+                                <td>@trip.AvailableSeats</td>
+                                <td>
+                                    <a asp-controller="Trip" asp-action="Details" asp-route-id="@trip.TripId" 
+                                       class="btn btn-sm btn-secondary-custom">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>No flights available for this airline yet.
+            </div>
+        }
+
+        <div class="d-flex justify-content-between mt-4">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Airlines
+            </a>
+            <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.AirlineId" class="btn btn-warning">
+                    <i class="fas fa-edit me-1"></i>Edit
+                </a>
+                <form asp-action="Delete" asp-route-id="@Model.AirlineId" method="post"
+                      onsubmit="return confirm('Are you sure you want to delete this airline? All associated flights will also be deleted!');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-1"></i>Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
